@@ -1,152 +1,207 @@
-Real/Experimental Data Overview
+# Cross-Printer Reproducibility Modeling Using a Deep Auto-Encoded Multi-Domain Gaussian Process (DAE-MDGP)
 
-This repository contains the implementation of a kernel-based neural model for predicting deviation values from structured input data using an encoder–decoder architecture and kernel regression.
+## Overview
 
-Data pertaining to this overview is shown in FormtestPartData.csv
+This repository contains the code, datasets, and supporting files associated with the study:
 
+**Cross-Printer Reproducibility Modeling Using a Deep Auto-Encoded Multi-Domain Gaussian Process**
 
-Dataset Description
-The dataset consists of 30 samples, where each sample includes:
-  Column 1: Category / group identifier (integer)
-  Column 2: Process parameter (continuous)
-  Column 3: Process parameter (continuous)
-Target:
-  Deviation value (continuous scalar)
+The study investigates machine-to-machine reproducibility in stereolithography-based additive manufacturing (AM), with a focus on predicting dimensional deviations across multiple printer units of the same model.
 
+The proposed **Deep Auto-Encoded Multi-Domain Gaussian Process (DAE-MDGP)** framework combines a deep autoencoder with a multi-domain Gaussian process-inspired modeling approach. The framework is designed to learn nonlinear relationships between process parameters, dimensional deviations, and printer-specific behavior while allowing information to be shared across multiple printer units.
 
-Model Configuration and Experimental Setup
-1. Hyperparameters
-  The final model configuration used for all reported results:
-  Reconstruction loss weight: 1.0
-  Similarity loss weight (λ₁): 0.05
-  Kernel regression loss weight (λ₂): 0.05
-  Noise variance: 0.01
-  Optimizer: Adam (learning rate = 0.003)
-  Training epochs: 200
+The framework was evaluated using both experimental and simulated datasets. The experimental study consisted of **30 prints produced across three SLA printer units of the same model**, while a simulated study was conducted using data representing **10 printer units** to evaluate the behavior of the framework on a larger multi-printer dataset.
 
-2. Data Preprocessing
-  The input data was preprocessed using:
-    Min–max normalization
-    Scaling applied per LOOCV split
-    Normalization parameters (min/max) computed only from training data
-    Test samples were scaled using the corresponding training split parameters
-    This avoids data leakage and ensures proper validation.
+---
 
-3. Model Architecture
-  The model consists of an encoder–decoder structure:
-    Encoder:
-      Input: 6 features (pairwise concatenation)
-      Layers: 64 → 32 → 16 → 4 → 1
-      Activation: ReLU (hidden), Softplus (output)
-    Decoder:
-      Layers: 1 → 4 → 16 → 32 → 64 → 6
-      Activation: ReLU (hidden), Linear (output)
+## Paper
 
-4. Validation Method
-  Model performance was evaluated using:
-    Leave-One-Out Cross-Validation (LOOCV)
-    Total samples: 30
-    For each iteration:
-      One sample held out for testing
-      Remaining samples used for training
-    No separate validation set was used
-
-5. Randomization
-  Random seed initialized 
-
----------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-Simulated Data Overview
-
-This repository also contains the implementation of a kernel-based neural model for predicting simulated deviation values.
-
-Data pertaining to this overview is shown in AllSimulatedPartData.csv & 20%SimulatedPartDataUsedforTesting.csv
+**Title:**
+*Cross-Printer Reproducibility Modeling Using a Deep Auto-Encoded Multi-Domain Gaussian Process*
 
 
-Dataset Description
-The dataset consists of samples with:
-  Column 1: Category / group identifier (integer)
-  Column 2: Process parameter (continuous)
-  Column 3: Process parameter (continuous)
-Target:
-  Deviation vector (4-dimensional) representing multiple output responses per data point (continuous)
+**DOI / Paper Link:**
+[To be added]
+
+> The paper link and citation information will be added once the publication information is available.
+
+---
+
+## Abstract
+
+Additive manufacturing (AM) offers significant advantages for producing complex geometries with high efficiency. However, inconsistent dimensional accuracy across different units of the same printer model remains a major barrier to AM's adoption in industrial-scale production. While prior studies have successfully optimized print parameters for individual machines, relatively little work has examined reproducibility across multiple printer units. This study proposes a Deep Auto-Encoded Multi-Domain Gaussian Process framework to predict dimensional deviations in stereolithography-based AM, with a focus on cross-printer reproducibility. The method integrates an autoencoder with a Gaussian Process-inspired approach to learn a data-driven, nonstationary kernel that captures nonlinear interactions among process parameters, dimensional deviations, and machine-specific behavior. Unlike traditional fixed-kernel or single-domain approaches, the learned kernel enables adaptive modeling of similarity across multiple printer units. The framework is evaluated through a case study involving thirty prints of a geometrically complex part produced across three SLA printer units of the same model type under varying process parameters. An additional case study uses simulated printer data across ten printers to assess the model's consistency when applied to a larger dataset. Results show that the proposed DAE-MDGP achieves the lowest prediction error across multiple metrics, outperforming both its individual components and conventional machine learning models. Even small improvements are consequential in this setting, where data scarcity and process noise constrain predictive performance. Overall, this work demonstrates that learned multi-domain kernels can improve predictions across printer units, supporting better parameter selection and more reliable AM deployment in production environments.
+
+---
 
 
-Data Generation
-The dataset used in this study is synthetically generated to simulate realistic manufacturing variability across multiple printers and process conditions.
-Simulation Overview
-  Number of printers: 15
-  Number of parts: 150
-  Output dimension: 4 deviation values per sample
-Each data point is generated as: 𝑦𝑖𝑗=𝜇(𝑥𝑖)+𝑏𝑗+𝜖
-Where:
-  𝑥𝑖: process parameters (cure time, support thickness)
-  𝑏𝑗: printer-specific bias
-  𝜖: stochastic process noise
-Process Model
-The baseline deviation function is defined as a quadratic penalty around optimal settings:
-  Optimal cure time: 60
-  Optimal support thickness: 0.5
-Deviations increase as parameters move away from these optima.
 
 
-Printer Variability
-  Each printer has a bias vector sampled from a multivariate normal distribution
-  Printers share a correlated family structure controlled by:  ρ=0.7
-This creates realistic similarity between printers while preserving individual variation
 
 
-Noise Model
-Additive Gaussian noise is applied:
-  Correlated across output dimensions
-Ensures variability across repeated measurements
+
+# Repository Contents
+
+The repository contains the scripts, datasets, and supporting files required to reproduce the analyses described in the paper.
 
 
-Constraints
-Outputs are clipped to remain positive:
-  Minimum value: 0.01
-
-Model Configuration and Experimental Setup
-1. Data Processing
-Min–max normalization is applied to both inputs and targets
-Scaling is performed using training data only
-  Input normalization uses training set min/max per feature
-  Target normalization uses training set min/max per output dimension
-Test data is scaled using the corresponding training parameters
-This prevents data leakage and ensures valid evaluation.
 
 
-2. Model Architecture
-The model uses an encoder–decoder structure:
-  Encoder:
-    Input: 6 features (pairwise concatenated samples)
-    Layers: 64 → 32 → 16 → 2 → 1
-    Activations: ReLU (hidden), Softplus (output)
-  Decoder:
-    Layers:
-    1 → 2 → 16 → 32 → 64 → 6
-    Activations: ReLU (hidden), Linear (output)
 
 
-3. Training Configuration
-Reconstruction loss weight: 1.0
-Similarity loss weight (λ₁): 0.1
-Kernel regression loss weight (λ₂): 0.1
-Noise variance: 0.01
-Optimizer: Adam (learning rate = 0.003)
-Training epochs: 300
+## Python Scripts
+
+Code documentation: #Comments are included throughout each Python script to explain the purpose and functionality of key sections. These comments are intended to help new users understand the workflow and identify where data are loaded, processed, analyzed, and visualized. Some implementation details may require familiarity with Python and the methods described in the associated paper.
+
+### 1. DAE-MDGP Framework
+
+**`DAE-MDGPFramework.py`**
+
+This script contains the primary implementation of the proposed **Deep Auto-Encoded Multi-Domain Gaussian Process (DAE-MDGP)** framework.
+The script implements the modeling framework used to predict dimensional deviations across multiple printer units.
+
+---
+
+### 2. Simulated Data Generation
+
+**`SimulatedGeometries.py`**
+
+Generates the simulated multi-printer dataset used in the simulated study of the paper.
+The script produces data representing dimensional deviations and their associated printer-specific parameters across multiple simulated printer units.
+The resulting dataset used in the study is also provided in the repository.
+
+---
+
+### 3. Prediction Results Figures
+
+**`VariousGraphs.py`**
+
+Generates three figures used to visualize prediction results reported in the paper.
+The figures include:
+* MSE surface across loss-weight combinations
+* Predicted versus true deviations for the experimental printer dataset
+* Predicted versus true deviations for the simulated multi-printer dataset
+
+---
 
 
-4. Validation Method
-Data is split into:
-  80% training
-  20% testing
-The split is randomized with a fixed seed (np.random.seed(42))
-Model performance is evaluated on the held-out test set
 
 
-Additional Implementation Details
-Pairwise combinations of training samples are used to construct kernel inputs
-A learned kernel matrix is regularized and inverted during training
-Predictions are generated using kernel regression on encoded similarities
-Output predictions are constrained to be non-negative before rescaling
+
+
+# Data
+
+## Simulated Dataset
+
+### `AllSimulatedPartData.csv`
+
+Contains the complete simulated dataset generated using `SimulatedGeometries.py`.
+Organized as follows:
+* Column 1: Printer Number
+* Column 2: Cure Time
+* Column 3: Support Size
+* Columns 4-7: Deviation Values
+
+The file contains the full simulated dataset before the train/test split used in the study.
+
+---
+
+### `20%SimulatedPartDataUsedforTesting.csv`
+
+Contains the **20% testing subset** of the simulated dataset and their resulting predicted deviation values.
+This dataset was held out from model training and was used to evaluate prediction performance during the simulated study.
+
+---
+
+# Experimental Data
+
+## Form-Test Part Geometry
+
+### `formtest.stl`
+
+STL representation of the form-test part used in the experimental study.
+The STL file represents the nominal geometry of the manufactured part and provides the reference geometry against which dimensional deviations were evaluated.
+The STL file contains the true/nominal dimensional geometry of the part used in the study.
+
+(Currently not apart of the repository but will be added later).
+
+---
+
+## Experimental Deviation Measurements
+
+### `FormtestDeviationData.csv`
+
+Contains the dimensional deviation measurements collected from the **30 experimentally manufactured form-test parts**.
+The dataset includes the measured deviations obtained from the experimental prints.
+The experimental deviation data was collected by comparing measurements from each manufactured form-test part against the nominal geometry represented by the provided STL file.
+
+A digital caliper was used to measure eight different geometric features on each of the thirty form test parts. Each feature consisted of multiple measurement characteristics. For example, a pin was treated as a single feature, with its height and diameter representing separate measurements of that feature. The spreadsheet reports the overall average dimensional deviation for each part across all 22 individual measurements comprising the eight features.
+
+These average deviation values were used as the dimensional deviation inputs to the DAE-MDGP framework.
+
+---
+
+
+# Printer Parameters
+
+### `FormtestPartParameterDataFull.csv`
+
+Contains the printer process parameters associated with the experimental prints.
+These parameters correspond to the individual printing conditions used during fabrication of the 30 experimental form-test parts.
+The file can be used to associate each experimental print with its corresponding process conditions.
+
+---
+
+### `FormtestPartParameterDataUsed.csv`
+
+Contains the printer parameter data used for the analysis presented in the study.
+This file provides the parameter values used by the modeling and analysis procedures as well as the resulting predictions.
+
+---
+
+
+
+
+
+
+# Requirements
+
+The Python dependencies required to run the scripts are listed in:
+
+**`requirements.txt`**
+
+To install the required packages, create a Python environment and run: pip install -r requirements.txt
+
+
+
+
+
+
+# Citation
+
+If you use this code or data in academic work, please cite the associated publication.
+
+The citation information will be updated once the final publication and DOI information are available.
+
+### Citation
+
+
+
+---
+
+# Contact
+
+For questions regarding the code, data, or methodology, please contact:
+
+**[Logan Heck]**
+**[The University of Texas at San Antonio]**
+**[logan.heck@my.utsa.edu]**
+
+---
+
+# Publication Status
+
+**Paper link:** To be added.
+
+**DOI:** To be added.
+
+**Repository:** [Repository URL to be added]
