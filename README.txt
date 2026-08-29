@@ -21,9 +21,7 @@ The framework was evaluated using both experimental and simulated datasets. The 
 
 
 **DOI / Paper Link:**
-[To be added]
-
-> The paper link and citation information will be added once the publication information is available.
+https://doi.org/10.1016/j.cie.2026.112306
 
 ---
 
@@ -180,7 +178,15 @@ To install the required packages, create a Python environment and run: pip insta
 
 If you use this code or data in academic work, please cite the associated publication.
 
-The citation information will be updated once the final publication and DOI information are available.
+Logan Heck, Krystel K. Castillo-Villar, Adel Alaeddini,
+Cross-printer reproducibility modeling using a Deep Auto-Encoded Multi-Domain Gaussian Process,
+Computers & Industrial Engineering,
+Volume 221,
+2026,
+112306,
+ISSN 0360-8352,
+https://doi.org/10.1016/j.cie.2026.112306.
+(https://www.sciencedirect.com/science/article/pii/S0360835226005073)
 
 ### Citation
 
@@ -196,12 +202,3 @@ For questions regarding the code, data, or methodology, please contact:
 **[The University of Texas at San Antonio]**
 **[logan.heck@my.utsa.edu]**
 
----
-
-# Publication Status
-
-**Paper link:** To be added.
-
-**DOI:** To be added.
-
-**Repository:** [Repository URL to be added]
